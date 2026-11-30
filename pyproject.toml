@@ -18,7 +18,9 @@ dependencies = [
   "scikit-image>=0.22",
   "pystac-client>=0.7",
   "planetary-computer>=1.0",
-  "osmnx>=1.9",
+  "requests>=2.31",
+  "scipy>=1.11",
+  "tabulate>=0.9",
 ]
 
 [project.optional-dependencies]
