@@ -36,10 +36,16 @@ def overpass(query: str, cache_dir: Path, retries: int = 4) -> list[dict]:
             try:
                 r = requests.post(url, data={"data": query}, headers={"User-Agent": "watermap-research-script"}, timeout=180)
                 if r.ok:
+                    body = r.json()
+                    # Overpass reports timeouts and memory limits as HTTP 200 with a "remark" and
+                    # partial data. Never cache or use a partial answer.
+                    if "error" in body.get("remark", "").lower():
+                        last = f"{url}: {body['remark'][:200]}"
+                        continue
                     path.write_text(r.text)
-                    return r.json()["elements"]
+                    return body["elements"]
                 last = f"{url}: HTTP {r.status_code}"
-            except requests.RequestException as e:
+            except (requests.RequestException, ValueError) as e:
                 last = f"{url}: {e}"
         time.sleep(10 * 2**attempt)
     raise RuntimeError(f"Overpass failed: {last}")

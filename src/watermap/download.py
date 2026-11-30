@@ -97,8 +97,9 @@ def download_s2(grid: Grid) -> dict:
 
 def download_worldcover(grid: Grid) -> None:
     cat = _catalog()
-    items = list(cat.search(collections=["esa-worldcover"], bbox=config.BBOX_WGS84).items())
-    items = [it for it in items if "2021" in str(it.properties.get("esa_worldcover:product_version", "")) or "2021" in it.id] or items
+    items = [it for it in cat.search(collections=["esa-worldcover"], bbox=config.BBOX_WGS84).items() if "_2021_" in it.id]
+    if not items:
+        raise RuntimeError("No ESA WorldCover 2021 tile found for the bbox")
     out = np.zeros(grid.shape, dtype=np.uint8)
     for it in items:
         lc = _read_to_grid(it.assets["map"].href, grid, Resampling.nearest)

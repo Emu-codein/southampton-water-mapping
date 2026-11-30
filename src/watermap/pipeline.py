@@ -42,7 +42,6 @@ def label_noise(nd: np.ndarray, ref: np.ndarray, mask: np.ndarray, margin: float
 
 
 def main() -> None:
-    np.random.seed(config.SEED)
     config.FIGURES.mkdir(exist_ok=True)
     config.RESULTS.mkdir(exist_ok=True)
 
@@ -140,6 +139,9 @@ def main() -> None:
     for old in config.FIGURES.glob("failure_*.png"):
         old.unlink()
     for key, (title, window) in FAILURE_CROPS.items():
+        r0, r1, c0, c1 = window
+        if not test[r0:r1, c0:c1].all():
+            print(f"WARNING: failure crop {key} is not entirely inside the held-out blocks; RF panel is partly in-sample")
         plots.failure_crop(sc.stack, preds, sc.ref, sc.intertidal, window, title, config.FIGURES / f"failure_{key}.png")
 
     print(open(config.RESULTS / "metrics.md").read())
